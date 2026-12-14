@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KazoonKa's Testing Site</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #111113;
+      --surface: #18181b;
+      --surface-hover: #222226;
+      --border: #2a2a30;
+      --text: #f4f4f6;
+      --muted: #9898a3;
+      --accent: #60a5fa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 64px 20px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    header {
+      margin-bottom: 36px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    .author {
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .controls {
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .project-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .project-item a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      color: var(--text);
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .project-item a:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    .project-name {
+      word-break: break-all;
+    }
+
+    .arrow {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-left: 12px;
+      transition: transform 0.12s ease, color 0.12s ease;
+    }
+
+    .project-item a:hover .arrow {
+      color: var(--accent);
+      transform: translateX(3px);
+    }
+
+    .status {
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .status.error {
+      color: #f87171;
+      border-color: #451a1a;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>This is a test site</h1>
+      <p class="subtitle">this is my testing website to test beta/unfinished projects</p>
+      <p class="author">By KazoonKa</p>
+    </header>
+
+    <div class="controls" id="controls" style="display: none;">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="filter folders..."
+        autocomplete="off"
+      />
+    </div>
+
+    <div id="statusBox" class="status">loading site-list.json...</div>
+    <ul id="projectList" class="project-list"></ul>
+  </main>
+
+  <script>
+    const statusBox = document.getElementById('statusBox');
+    const projectList = document.getElementById('projectList');
+    const controls = document.getElementById('controls');
+    const searchInput = document.getElementById('searchInput');
+
+    let allFolders = [];
+
+    // normalize folder strings so leading/trailing slashes don't break links
+    function cleanFolderName(raw) {
+      return String(raw).trim().replace(/^\/+|\/+$/g, '');
+    }
+
+    function renderList(folders) {
+      projectList.innerHTML = '';
+
+      if (folders.length === 0) {
+        statusBox.textContent = 'no matching folders found.';
+        statusBox.className = 'status';
+        statusBox.style.display = 'block';
+        return;
+      }
+
+      statusBox.style.display = 'none';
+
+      folders.forEach((folder) => {
+        const li = document.createElement('li');
+        li.className = 'project-item';
+
+        const link = document.createElement('a');
+        // trailing slash lets github pages automatically serve folder/index.html
+        link.href = `./${encodeURI(folder)}/`;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'project-name';
+        nameSpan.textContent = folder;
+
+        const arrowSpan = document.createElement('span');
+        arrowSpan.className = 'arrow';
+        arrowSpan.textContent = '->';
+
+        link.appendChild(nameSpan);
+        link.appendChild(arrowSpan);
+        li.appendChild(link);
+        projectList.appendChild(li);
+      });
+    }
+
+    async function loadSiteList() {
+      try {
+        // cache-busting query so new pushes to site-list.json show up right away
+        const response = await fetch(`./site-list.json?t=${Date.now()}`);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        // support either a plain array ["folder-a", "folder-b"] or { "folders": [...] }
+        const rawList = Array.isArray(data) ? data : Array.isArray(data.folders) ? data.folders : null;
+
+        if (!rawList) {
+          throw new Error('i don&#39;t understand the index... (site-list.json must be an array of folder names)');
+        }
+
+        allFolders = rawList
+          .map(cleanFolderName)
+          .filter((name) => name.length > 0);
+
+        if (allFolders.length === 0) {
+          statusBox.textContent = 'where are the indexed folders? (site-list.json is empty)';
+          statusBox.className = 'status';
+          return;
+        }
+
+        if (allFolders.length > 5) {
+          controls.style.display = 'block';
+        }
+
+        renderList(allFolders);
+      } catch (err) {
+        statusBox.textContent = `i cannot find my index :(( (failed to load site-list.json (${err.message}))`;
+        statusBox.className = 'status error';
+      }
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase().trim();
+      const filtered = allFolders.filter((folder) =>
+        folder.toLowerCase().includes(query)
+      );
+      renderList(filtered);
+    });
+
+    loadSiteList();
+  </script>
+</body>
+</html>
