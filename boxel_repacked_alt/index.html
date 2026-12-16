@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="format-detection" content="telephone=no" />
+        <meta name="msapplication-tap-highlight" content="no" />
+        <meta content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0' name='viewport' />
+        <link href="css/materia-icons.css" rel="stylesheet">
+        <link rel="stylesheet" type="text/css" href="css/stylesheet.css">
+        <link rel="stylesheet" type="text/css" href="css/launcher.css">
+        <link rel="icon" type="image/png" href="img/icons/icon.png">
+        <title>Boxel Rebound</title>
+    </head>
+    <body oncontextmenu="return false;">
+        <div class="app" id="app">
+            <div id="content">
+                <canvas id="gameCanvas" width="360" height="640"></canvas>
+            </div>
+        </div>
+
+        <!-- Texture pack launcher: the game scripts below are only loaded after Play is pressed -->
+        <div id="mod-launcher" role="dialog" aria-labelledby="ml-title">
+            <div class="ml-scenery" aria-hidden="true">
+                <div class="ml-cloud ml-cloud-a"></div>
+                <div class="ml-cloud ml-cloud-b"></div>
+                <div class="ml-cloud ml-cloud-c"></div>
+                <div class="ml-hills ml-hills-1"></div>
+                <div class="ml-hills ml-hills-2"></div>
+                <div class="ml-hills ml-hills-3"></div>
+            </div>
+            <main class="ml-card" id="ml-card">
+                <div class="ml-box" aria-hidden="true"></div>
+                <h1 id="ml-title">Boxel Repacked</h1>
+                <p class="ml-sub">Beta test build. Add a texture pack, or play with the defaults.</p>
+
+                <input id="ml-file" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+                <button id="ml-zone" class="ml-zone" type="button">
+                    <span class="ml-zone-title">Choose a texture pack</span>
+                    <span class="ml-zone-hint">Drop a .zip here, or click to pick one from your device</span>
+                </button>
+                <div id="ml-pack" class="ml-pack" hidden>
+                    <div class="ml-pack-head">
+                        <div>
+                            <p class="ml-pack-name" id="ml-pack-name"></p>
+                            <p class="ml-pack-count" id="ml-pack-count"></p>
+                        </div>
+                        <button id="ml-remove" class="ml-link" type="button">Remove</button>
+                    </div>
+                    <details>
+                        <summary>Show files</summary>
+                        <ul class="ml-files" id="ml-files"></ul>
+                    </details>
+                </div>
+                <p id="ml-busy" class="ml-busy" hidden>Reading pack...</p>
+                <p id="ml-error" class="ml-error" role="alert" hidden></p>
+
+                <button id="ml-play" class="ml-play" type="button">Play</button>
+                <p class="ml-note">Packs stay in this tab and are never uploaded. Reload the page to pick a different one.</p>
+            </main>
+        </div>
+
+        <form id="id-options" class="options" style="display: none;">
+            <div class="banner">
+                <img src="img/banner.png" />
+                <p class="title">Boxel<br> Rebound</p>
+                <p class="subtitle"><img class="google-icon" src="img/icons/google-icon.svg" />Welcome!</p>
+            </div>
+            <span id="version"></span>
+            <div class="wrapper">
+                <input id="id-audio" type="checkbox" class="switch-input">
+                <label for="id-audio" class="switch-label">Audio</label>
+                <input id="id-fullscreen" type="checkbox" class="switch-input">
+                <label for="id-fullscreen" class="switch-label">Fullscreen</label>
+                <input id="id-fastmode" type="checkbox" class="switch-input">
+                <label for="id-fastmode" class="switch-label">Fast Mode</label>
+                <div class="buttons">
+                    <button id="id-browse" type="button" class="md-btn" autofocus><i class="material-icons">language</i></button>
+                    <button id="id-play" type="button" class="md-btn" autofocus>play</button>
+                </div>
+                <div class="social"><span id="id-social"><i class="material-icons">favorite</i> Write a review</span></div>
+            </div>
+        </form>
+
+        <div id="browser" class="browser" style="display: none;">
+            <div class="wrapper">
+                <img class="icon" src="img/icons/icon.png">
+                <h1>Boxel Rebound Community</h1>
+                <nav>
+                    <ul>
+                        <li><a href="index.html?browse=true&filter=recent">Recent</a></li>
+                        <li><a href="index.html?browse=true&filter=hot">Hot</a></li>
+                        <li><a href="index.html?browse=true&filter=popular">Popular</a></li>
+                        <li><a href="index.html?browse=true&filter=easy">Easy</a></li>
+                        <li><a href="index.html?browse=true&filter=expert">Expert</a></li>
+                        <li>
+                            <form id="search-form">
+                                <input id="search-box" type="text" placeholder="ex: #aabbcc">
+                                <button>Search</button>
+                            </form>
+                        </li>
+                    </ul>
+                </nav>
+                <div class="row">
+                    <div id="levels" class="levels col-9 row loading"></div>
+                    <div class="col-3" id="app-container"></div>
+                </div>
+                <p class="disclaimer">All levels are temporary, and are subject to deletion at any time.</p>
+            </div>
+        </div>
+
+        <script src="js/jszip.min.js"></script>
+        <script src="js/ModLoader.js"></script>
+        <script>
+            // Same scripts, same order as before. ModLoader loads them after the launcher's Play button.
+            ModLoader.init({ scripts: [
+                "js/lz-string.min.js",
+                "js/preloadjs-NEXT.min.js",
+                "js/soundjs-NEXT.min.js",
+                "js/easeljs-NEXT.min.js",
+                "js/tweenjs-NEXT.min.js",
+                "js/jquery-3.3.1.min.js",
+                "js/AssetManager.js",
+                "js/Theme.js",
+                "js/Home.js",
+                "js/Interface.js",
+                "js/DialogWindow.js",
+                "js/Timer.js",
+                "js/LevelMap.js",
+                "js/LevelEditor.js",
+                "js/StorageManager.js",
+                "js/Tiles.js",
+                "js/Player.js",
+                "js/Gravity.js",
+                "js/Particles.js",
+                "js/Button.js",
+                "js/LunchBox.js",
+                "js/Game.js",
+                "js/FileSaver.min.js",
+                "js/buy.js",
+                "js/Extension.js",
+                "js/hack.js"
+            ] });
+        </script>
+    </body>
+</html>
