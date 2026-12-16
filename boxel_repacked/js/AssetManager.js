@@ -17,7 +17,8 @@
             //load game assets
             this.preload = new createjs.LoadQueue(true);
             this.preload.installPlugin(createjs.Sound);
-            this.preload.loadManifest({ id: "assets", src:"assets.json" });
+            //a texture pack (see ModLoader.js) can supply a patched manifest, otherwise use the default
+            this.preload.loadManifest(window.ModLoader && window.ModLoader.manifest ? window.ModLoader.manifest : { id: "assets", src:"assets.json" });
 
             //draw background of progress bar
             this.barX = this.width / 2;
