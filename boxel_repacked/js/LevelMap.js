@@ -136,16 +136,29 @@
 
         this.renderMap = function(){
             this.removeAllChildren();
-            var rMap = new createjs.Container(); //bg color
+            var rMap = new createjs.Container();
             var rows = this.map.length;
             var cols = this.map[0].length;
+            //caching the whole map as ONE bitmap gets huge on high resolution canvases (8460x1260 at 1080x1920, wider than the
+            //8192px texture limit of many GPUs, which forces slow software drawing), so cache it in column chunks of ~2048px
+            var chunkCols = Math.max(1, Math.floor(2048 / this.box));
+            var chunks = [];
             for (var row=0; row < rows; row++){
                 for (var col=0; col < cols; col++) {
                     var type = this.map[row][col].type;
-                    if (type > 0) rMap.addChild(window.tiles.drawShape(window.Game.theme.main_color4,row,col,type,true));
+                    if (type > 0) {
+                        var ci = Math.floor(col / chunkCols);
+                        if (chunks[ci] == null) chunks[ci] = new createjs.Container();
+                        chunks[ci].addChild(window.tiles.drawShape(window.Game.theme.main_color4,row,col,type,true));
+                    }
                 }
             }
-            rMap.cache(0,0, cols*this.box, rows*this.box);
+            for (var ci=0; ci < chunks.length; ci++){
+                if (chunks[ci] == null) continue; //skip chunks with no tiles
+                var firstCol = ci * chunkCols;
+                chunks[ci].cache(firstCol*this.box, 0, Math.min(chunkCols, cols-firstCol)*this.box, rows*this.box);
+                rMap.addChild(chunks[ci]);
+            }
             this.addChild(rMap);
             this.alignFromCenter();
         };

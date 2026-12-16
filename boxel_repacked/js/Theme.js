@@ -286,7 +286,7 @@
                     -(this.box16*(window.lb.getRandomInt(1,20))/4) //height
                 );
             }
-            shape.cache(0,0,this.bgWidth,this.screenHeight*2); //flatten & trim
+            //no cache: these layers are cheap vector rects, and a bgWidth x screenHeight*2 bitmap is huge at high resolutions (2160x3840 at 1080x1920) and tanks the frame rate
             return shape;
         };
 
@@ -305,7 +305,7 @@
                     this.box16 * 2 //height
                 );
             }
-            shape.cache(0,0,this.bgWidth,this.screenHeight*2); //flatten & trim
+            //no cache: these layers are cheap vector rects, and a bgWidth x screenHeight*2 bitmap is huge at high resolutions (2160x3840 at 1080x1920) and tanks the frame rate
             return shape;
         }
 
@@ -328,7 +328,7 @@
                     else shape.graphics.setStrokeStyle(this.box16/8).beginStroke(color).drawRect(cloudX, cloudY-(puffSize/2)+puffY, puffSize/2, puffSize/2);
                 }
             }
-            shape.cache(0,0,this.bgWidth,this.screenHeight*2); //flatten & trim
+            //no cache: these layers are cheap vector rects, and a bgWidth x screenHeight*2 bitmap is huge at high resolutions (2160x3840 at 1080x1920) and tanks the frame rate
             return shape;
         };
 
