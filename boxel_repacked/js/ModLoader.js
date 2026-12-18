@@ -40,7 +40,14 @@
     });
 
     // ---- state -----------------------------------------------------------------------
+    // Canvas sizes, all 9:16 (480 wide is 853.33 tall, rounded to 854). The game derives every size from the canvas width.
+    var RESOLUTIONS = { 1440: [1440, 2560], 1080: [1080, 1920], 720: [720, 1280], 480: [480, 854], 360: [360, 640] };
+    var DEFAULT_RESOLUTION = 1080;
+    var LOAD_TIMEOUT_MS = 30000; // never leave the launcher up forever if the game fails to load
+    var MIN_LOADING_MS = 700;    // avoid a one-frame flash of the loading animation
+
     var ModLoader = {
+        resolution: DEFAULT_RESOLUTION, // canvas width chosen in the launcher
         pack: null,      // { name, files: [{path, kind, mime, bytes, url}], report: [{path, status, reason}] }
         manifest: null,  // patched asset manifest for AssetManager, or null to use the default assets.json
         scripts: []
@@ -218,7 +225,25 @@
         }, Promise.resolve());
     }
 
+    // The game reads canvas.width/height once, when Game.js runs, so this must happen before the scripts load.
+    ModLoader.applyResolution = function () {
+        var size = RESOLUTIONS[ModLoader.resolution] || RESOLUTIONS[DEFAULT_RESOLUTION];
+        var canvas = document.getElementById('gameCanvas');
+        if (canvas) { canvas.width = size[0]; canvas.height = size[1]; }
+    };
+
+    function whenGameReady() {
+        return new Promise(function (resolve) {
+            var t0 = Date.now();
+            (function check() {
+                if ((window.Game && window.Game.ready === true) || Date.now() - t0 > LOAD_TIMEOUT_MS) resolve();
+                else setTimeout(check, 100);
+            }());
+        });
+    }
+
     ModLoader.start = function () {
+        ModLoader.applyResolution();
         var pack = ModLoader.pack;
         var prep = Promise.resolve();
         if (pack) {
@@ -239,6 +264,7 @@
         var root = $('mod-launcher'), card = $('ml-card'), input = $('ml-file'), zone = $('ml-zone');
         var packBox = $('ml-pack'), packName = $('ml-pack-name'), packCount = $('ml-pack-count'), fileList = $('ml-files');
         var remove = $('ml-remove'), errorBox = $('ml-error'), busy = $('ml-busy'), play = $('ml-play');
+        var controls = $('ml-controls'), loading = $('ml-loading'), resSelect = $('ml-res'), resHint = $('ml-res-hint');
         var token = 0;
 
         function showError(msg) { errorBox.textContent = msg; errorBox.hidden = !msg; }
@@ -296,10 +322,24 @@
         window.addEventListener('dragover', function (e) { e.preventDefault(); });
         window.addEventListener('drop', function (e) { e.preventDefault(); });
 
+        function updateResolution() {
+            ModLoader.resolution = parseInt(resSelect.value, 10) || DEFAULT_RESOLUTION;
+            var size = RESOLUTIONS[ModLoader.resolution];
+            resHint.textContent = size[0] + ' x ' + size[1] + '. Lower settings run smoother on slower devices.';
+        }
+        resSelect.addEventListener('change', updateResolution);
+        updateResolution();
+
         play.addEventListener('click', function () {
-            play.disabled = true;
-            play.textContent = 'Loading...';
-            ModLoader.start().then(function () { root.hidden = true; });
+            var startedAt = Date.now();
+            controls.hidden = true;
+            loading.hidden = false;
+            var sub = root.querySelector('.ml-sub');
+            if (sub) sub.textContent = 'Getting everything ready.';
+            ModLoader.start().then(whenGameReady).then(function () {
+                var wait = Math.max(0, MIN_LOADING_MS - (Date.now() - startedAt));
+                setTimeout(function () { root.hidden = true; }, wait);
+            });
         });
 
         render();

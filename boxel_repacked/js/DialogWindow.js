@@ -470,8 +470,8 @@
                     "#ffffff",
                     window.tiles.drawShape(
                         "#ffffff", 
-                        this.box/48, 
-                        this.box/48, 
+                        0.5, //center inside the 2x2 button (drawShape multiplies by the box size, so this stays centered at any resolution)
+                        0.5, 
                         (i + 50), 
                         false, 
                         this.box

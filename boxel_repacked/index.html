@@ -29,33 +29,53 @@
                 <div class="ml-hills ml-hills-3"></div>
             </div>
             <main class="ml-card" id="ml-card">
-                <div class="ml-box" aria-hidden="true"></div>
                 <h1 id="ml-title">Boxel Repacked</h1>
                 <p class="ml-sub">Beta test build. Add a texture pack, or play with the defaults.</p>
 
-                <input id="ml-file" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
-                <button id="ml-zone" class="ml-zone" type="button">
-                    <span class="ml-zone-title">Choose a texture pack</span>
-                    <span class="ml-zone-hint">Drop a .zip here, or click to pick one from your device</span>
-                </button>
-                <div id="ml-pack" class="ml-pack" hidden>
-                    <div class="ml-pack-head">
-                        <div>
-                            <p class="ml-pack-name" id="ml-pack-name"></p>
-                            <p class="ml-pack-count" id="ml-pack-count"></p>
+                <div id="ml-controls">
+                    <input id="ml-file" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+                    <button id="ml-zone" class="ml-zone" type="button">
+                        <span class="ml-zone-title">Choose a texture pack</span>
+                        <span class="ml-zone-hint">Drop a .zip here, or click to pick one from your device</span>
+                    </button>
+                    <div id="ml-pack" class="ml-pack" hidden>
+                        <div class="ml-pack-head">
+                            <div>
+                                <p class="ml-pack-name" id="ml-pack-name"></p>
+                                <p class="ml-pack-count" id="ml-pack-count"></p>
+                            </div>
+                            <button id="ml-remove" class="ml-link" type="button">Remove</button>
                         </div>
-                        <button id="ml-remove" class="ml-link" type="button">Remove</button>
+                        <details>
+                            <summary>Show files</summary>
+                            <ul class="ml-files" id="ml-files"></ul>
+                        </details>
                     </div>
-                    <details>
-                        <summary>Show files</summary>
-                        <ul class="ml-files" id="ml-files"></ul>
-                    </details>
-                </div>
-                <p id="ml-busy" class="ml-busy" hidden>Reading pack...</p>
-                <p id="ml-error" class="ml-error" role="alert" hidden></p>
+                    <p id="ml-busy" class="ml-busy" hidden>Reading pack...</p>
+                    <p id="ml-error" class="ml-error" role="alert" hidden></p>
 
-                <button id="ml-play" class="ml-play" type="button">Play</button>
-                <p class="ml-note">Packs stay in this tab and are never uploaded. Reload the page to pick a different one.</p>
+                    <div class="ml-field">
+                        <label class="ml-label" for="ml-res">Resolution</label>
+                        <select id="ml-res" class="ml-select">
+                            <option value="1440">Ultra High (1440)</option>
+                            <option value="1080" selected>High (1080)</option>
+                            <option value="720">Medium (720)</option>
+                            <option value="480">Low (480)</option>
+                            <option value="360">Ultra Low (360)</option>
+                        </select>
+                        <p class="ml-hint" id="ml-res-hint"></p>
+                    </div>
+
+                    <button id="ml-play" class="ml-play" type="button">Play</button>
+                    <p class="ml-note">Packs stay in this tab and are never uploaded. Reload the page to pick a different one.</p>
+                </div>
+
+                <div id="ml-loading" class="ml-loading" role="status" hidden>
+                    <div class="ml-track" aria-hidden="true">
+                        <div class="ml-run"><div class="ml-cube"></div></div>
+                    </div>
+                    <p class="ml-loading-text">Loading game...</p>
+                </div>
             </main>
         </div>
 

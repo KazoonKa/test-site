@@ -60,26 +60,6 @@
     box-shadow: 8px 8px 0 var(--ml-ink);
 }
 
-/* The one moving thing: the player box hopping along the top edge */
-#mod-launcher .ml-box {
-    position: absolute;
-    top: -32px;
-    right: 28px;
-    width: 28px;
-    height: 28px;
-    background: #ffffff;
-    box-shadow: inset 0 0 0 4px #e3d0ee, inset 8px 8px 0 0 #ffffff;
-    animation: ml-hop 2.4s infinite;
-}
-#mod-launcher .ml-box::after { content: ""; position: absolute; left: 6px; top: 8px; width: 4px; height: 8px; background: var(--ml-hill-3); box-shadow: 10px 0 0 var(--ml-hill-3); }
-@keyframes ml-hop {
-    0%, 55%, 100% { transform: translateY(0) rotate(0); animation-timing-function: ease-out; }
-    70% { transform: translateY(-30px) rotate(45deg); animation-timing-function: ease-in; }
-    85% { transform: translateY(0) rotate(90deg); }
-    85.01% { transform: translateY(0) rotate(0); }
-}
-#mod-launcher .ml-card.is-dragging .ml-box { animation-duration: 0.8s; }
-
 #mod-launcher h1 { margin: 0 0 8px; font-family: 'prstart', monospace; font-size: 20px; line-height: 1.4; font-weight: normal; color: var(--ml-text); }
 #mod-launcher .ml-sub { margin: 0 0 20px; color: var(--ml-muted); font-size: 15px; }
 
@@ -139,6 +119,33 @@
 #mod-launcher .ml-play:active { transform: translateY(5px); box-shadow: 0 0 0 #8c2a96; }
 #mod-launcher .ml-play:disabled { background: var(--ml-mid); box-shadow: 0 5px 0 #6c4380; cursor: wait; }
 
+/* Resolution dropdown */
+#mod-launcher .ml-field { margin-top: 16px; }
+#mod-launcher .ml-label { display: block; margin-bottom: 6px; font-family: 'prstart', monospace; font-size: 11px; color: var(--ml-text); }
+#mod-launcher .ml-select {
+    display: block;
+    width: 100%;
+    padding: 11px 40px 11px 12px;
+    background-color: var(--ml-hill-2);
+    background-image: linear-gradient(45deg, transparent 50%, var(--ml-edge) 50%), linear-gradient(135deg, var(--ml-edge) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%;
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+    border: 3px solid var(--ml-mid);
+    border-radius: 0;
+    color: var(--ml-text);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    color-scheme: dark;
+}
+#mod-launcher .ml-select:hover { border-color: var(--ml-pop); }
+#mod-launcher .ml-select:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
+#mod-launcher .ml-select option { background: var(--ml-hill-3); color: var(--ml-text); }
+#mod-launcher .ml-hint { margin: 6px 0 0; color: var(--ml-faint); font-size: 12px; }
+
 #mod-launcher .ml-note { margin: 16px 0 0; color: var(--ml-faint); font-size: 12px; }
 
 #mod-launcher .ml-zone:focus-visible, #mod-launcher .ml-play:focus-visible, #mod-launcher .ml-link:focus-visible, #mod-launcher summary:focus-visible {
@@ -150,6 +157,26 @@
     #mod-launcher h1 { font-size: 16px; }
     #mod-launcher .ml-card { padding: 24px 16px 16px; box-shadow: 6px 6px 0 var(--ml-ink); }
 }
+
+/* Loading: a flat white cube runs left to right along the ground and hops now and then.
+   The run and the hop use different periods, so the hops land at different spots on each pass. */
+#mod-launcher .ml-loading { padding: 22px 0 6px; }
+#mod-launcher .ml-loading[hidden], #mod-launcher #ml-controls[hidden] { display: none; }
+#mod-launcher .ml-track { position: relative; height: 64px; border-bottom: 4px solid var(--ml-mid); overflow: hidden; }
+#mod-launcher .ml-run { position: absolute; left: 0; bottom: 0; width: 24px; height: 24px; animation: ml-run 3.4s linear infinite; }
+#mod-launcher .ml-cube { width: 24px; height: 24px; background: #ffffff; animation: ml-hop 2.9s infinite; }
+#mod-launcher .ml-loading-text { margin: 16px 0 0; text-align: center; font-family: 'prstart', monospace; font-size: 12px; color: var(--ml-muted); }
+@keyframes ml-run {
+    from { left: 0; }
+    to { left: calc(100% - 24px); }
+}
+@keyframes ml-hop {
+    0%, 55%, 100% { transform: translateY(0) rotate(0); animation-timing-function: ease-out; }
+    68% { transform: translateY(-34px) rotate(45deg); animation-timing-function: ease-in; }
+    80% { transform: translateY(0) rotate(90deg); }
+    80.01% { transform: translateY(0) rotate(0); }
+}
 @media (prefers-reduced-motion: reduce) {
-    #mod-launcher .ml-box { animation: none; }
+    #mod-launcher .ml-run { animation: none; left: calc(50% - 12px); }
+    #mod-launcher .ml-cube { animation: none; }
 }
